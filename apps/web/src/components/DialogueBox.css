@@ -1,0 +1,249 @@
+.dialogue-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding: 1.5rem 1rem calc(1rem + env(safe-area-inset-bottom));
+}
+
+.dialogue-backdrop {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(transparent 35%, color-mix(in srgb, var(--pixel) 55%, transparent));
+}
+
+.dialogue-box {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 1.25rem;
+  width: min(54rem, 100%);
+  margin: 8px;
+  padding: 1.75rem 1.25rem 1.25rem;
+  color: var(--ink);
+  background: var(--card);
+  border: 4px solid var(--pixel);
+  box-shadow:
+    0 0 0 4px var(--card),
+    0 0 0 8px var(--pixel),
+    8px 8px 0 8px var(--shadow);
+  overflow-wrap: anywhere;
+}
+
+.dialogue-box:focus {
+  outline: none;
+}
+
+.dialogue-name {
+  position: absolute;
+  top: -1.6rem;
+  left: 1rem;
+  max-width: calc(100% - 5rem);
+  padding: 0.45rem 0.75rem;
+  color: var(--on-sunlight);
+  background: var(--sunlight);
+  border: 4px solid var(--pixel);
+  font: 0.7rem/1.4 var(--font-pixel);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.dialogue-close {
+  position: absolute;
+  top: 0.35rem;
+  right: 0.35rem;
+  width: 2rem;
+  height: 2rem;
+  color: var(--muted);
+  font: 0.7rem/1 var(--font-pixel);
+  cursor: pointer;
+}
+
+.dialogue-close:hover {
+  color: var(--ink);
+}
+
+.dialogue-portrait {
+  width: 6rem;
+  height: 6rem;
+  align-self: start;
+  background: linear-gradient(var(--sky) 60%, var(--horizon) 60%);
+  border: 4px solid var(--pixel);
+}
+
+.dialogue-portrait img {
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+}
+
+.dialogue-body {
+  display: grid;
+  gap: 0.9rem;
+  min-width: 0;
+}
+
+.dialogue-text {
+  position: relative;
+  display: block;
+  width: 100%;
+  padding: 0 1.75rem 0 0;
+  text-align: left;
+  cursor: pointer;
+}
+
+.dialogue-text[tabindex='-1'] {
+  cursor: default;
+}
+
+.dialogue-line {
+  display: grid;
+  font: 0.8rem/2.1 var(--font-pixel);
+}
+
+/* The full line sits invisibly underneath so the box keeps its size while typing. */
+.dialogue-line > * {
+  grid-area: 1 / 1;
+}
+
+.dialogue-line-ghost {
+  visibility: hidden;
+}
+
+.dialogue-next {
+  position: absolute;
+  right: 0.25rem;
+  bottom: 0.4rem;
+  width: 0;
+  height: 0;
+  border-inline: 6px solid transparent;
+  border-top: 8px solid var(--ink);
+  animation: dialogue-blink 1s steps(1, end) infinite;
+}
+
+.dialogue-progress {
+  justify-self: end;
+  color: var(--muted);
+  font: 0.55rem/1 var(--font-pixel);
+}
+
+.dialogue-choices {
+  display: grid;
+  gap: 0.25rem;
+  border-top: 3px dashed color-mix(in srgb, var(--pixel) 35%, transparent);
+  padding-top: 0.75rem;
+}
+
+.dialogue-choice {
+  position: relative;
+  width: 100%;
+  min-height: 44px;
+  padding: 0.5rem 0.5rem 0.5rem 1.75rem;
+  text-align: left;
+  font: 0.72rem/1.7 var(--font-pixel);
+  cursor: pointer;
+}
+
+.dialogue-choice::before {
+  content: '▶';
+  position: absolute;
+  left: 0.35rem;
+  visibility: hidden;
+}
+
+.dialogue-choice:hover,
+.dialogue-choice:focus-visible {
+  background: color-mix(in srgb, var(--sunlight) 35%, transparent);
+  outline: none;
+}
+
+.dialogue-choice:hover::before,
+.dialogue-choice:focus-visible::before {
+  visibility: visible;
+}
+
+.dialogue-actions {
+  display: flex;
+  flex-wrap: wrap;
+}
+
+.dialogue-actions .retro-button {
+  font-size: 0.6rem;
+}
+
+@media (width < 48rem) {
+  .dialogue-layer {
+    padding-inline: 0.5rem;
+  }
+
+  .dialogue-box {
+    gap: 0.75rem;
+    padding: 1.6rem 0.85rem 0.85rem;
+  }
+
+  .dialogue-portrait {
+    width: 3.75rem;
+    height: 3.75rem;
+  }
+
+  /* Let replies and actions use the full width under the portrait. */
+  .dialogue-body {
+    display: contents;
+  }
+
+  .dialogue-progress,
+  .dialogue-choices,
+  .dialogue-actions {
+    grid-column: 1 / -1;
+  }
+
+  .dialogue-actions .retro-button {
+    flex: 1 1 100%;
+  }
+
+  .dialogue-line {
+    font-size: 0.68rem;
+    line-height: 2;
+  }
+
+  .dialogue-choice {
+    font-size: 0.65rem;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .dialogue-box {
+    animation: dialogue-rise 200ms steps(4, end);
+  }
+
+  .dialogue-backdrop {
+    animation: dialogue-fade 200ms ease-out;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dialogue-next {
+    animation: none;
+  }
+}
+
+@keyframes dialogue-blink {
+  50% {
+    opacity: 0;
+  }
+}
+
+@keyframes dialogue-rise {
+  from {
+    translate: 0 2rem;
+  }
+}
+
+@keyframes dialogue-fade {
+  from {
+    opacity: 0;
+  }
+}
