@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="stylesheet" href="/src/styles/fonts.css" />
+    <script>
+      try {
+        document.documentElement.dataset.theme =
+          localStorage.getItem('campusquest-theme') === 'night' ? 'night' : 'day';
+      } catch {
+        document.documentElement.dataset.theme = 'day';
+      }
+    </script>
+    <title>Retro states preview · CampusQuest</title>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/dev/retro-states.tsx"></script>
+  </body>
+</html>
