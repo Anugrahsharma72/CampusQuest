@@ -1,0 +1,112 @@
+name: PR AI & Policy Signal Check
+
+on:
+  pull_request_target:
+    types: [opened, edited, synchronize, reopened]
+
+permissions:
+  pull-requests: write
+  issues: write
+  contents: read
+
+jobs:
+  check-signals:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Inspect PR metadata, commits, and diff heuristics
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const pr = context.payload.pull_request;
+            const { owner, repo } = context.repo;
+            const signals = [];
+
+            const branch = (pr.head.ref || "").toLowerCase();
+            const body = pr.body || "";
+
+            // 1. Agent branch naming patterns (e.g., codex/issue-139, claude/fix-bug)
+            const agentBranchRegex = /(^|\/)(codex|claude|cursor|copilot|aider|devin|windsurf|swe-agent|bolt|v0|chatgpt|gpt)[\/_-]/i;
+            if (agentBranchRegex.test(branch)) {
+              signals.push(`Agent-style branch name detected: \`${pr.head.ref}\``);
+            }
+
+            // 2. Disclosure marker from AGENTS.md / CLAUDE.md or common agent footers
+            const bodyRegexes = [
+              { re: /AI-Assisted:\s*true/i, label: "PR triggered AGENTS.md/CLAUDE.md disclosure marker" },
+              { re: /generated\s+(with|by)\s+(claude|codex|cursor|copilot|chatgpt|gemini|ai)/i, label: "PR body contains AI generation footer" },
+              { re: /🤖\s*generated/i, label: "PR body contains robot generation badge" },
+              { re: /co-authored-by:.*(claude|anthropic|copilot|codex|openai|cursor|aider|devin|gemini)/i, label: "PR body contains AI Co-Authored-By trailer" }
+            ];
+            for (const { re, label } of bodyRegexes) {
+              if (re.test(body)) signals.push(label);
+            }
+
+            // 3. Inspect commits for AI trailers, emails, or agent commit metadata
+            const commits = await github.paginate(github.rest.pulls.listCommits, {
+              owner,
+              repo,
+              pull_number: pr.number,
+              per_page: 100
+            });
+
+            const commitAiRegex = /(co-authored-by:.*(claude|anthropic|copilot|codex|openai|cursor|aider|devin|windsurf|gemini)|generated\s+with\s+claude|noreply@anthropic\.com|codex@openai\.com|aider@)/i;
+            for (const c of commits) {
+              const msg = c.commit?.message || "";
+              const authorEmail = c.commit?.author?.email || "";
+              const committerEmail = c.commit?.committer?.email || "";
+              if (commitAiRegex.test(msg) || commitAiRegex.test(authorEmail) || commitAiRegex.test(committerEmail)) {
+                signals.push(`Commit \`${c.sha.slice(0, 7)}\` contains AI tool metadata/trailer`);
+                break;
+              }
+            }
+
+            // 4. Inspect changed files for leaked agent configs or unrequested harnesses
+            const files = await github.paginate(github.rest.pulls.listFiles, {
+              owner,
+              repo,
+              pull_number: pr.number,
+              per_page: 100
+            });
+
+            const agentFileRegex = /(^|\/)(\.cursorrules|\.cursor\/|\.claude\/|\.aider|\.windsurfrules|\.clinerules)/i;
+            const leakedConfigs = files.map(f => f.filename).filter(name => agentFileRegex.test(name));
+            if (leakedConfigs.length > 0) {
+              signals.push(`Leaked AI editor/agent config files: ${leakedConfigs.map(f => `\`${f}\``).join(", ")}`);
+            }
+
+            // 5. Behavioral heuristic: huge single-commit dump (common in one-shot agent PRs)
+            if (commits.length === 1 && pr.additions >= 350 && pr.deletions <= 10) {
+              signals.push(`Large one-shot commit heuristic: 1 commit with +${pr.additions} / -${pr.deletions} lines across ${files.length} files`);
+            }
+
+            // 6. Write clear maintainer summary in Actions tab
+            await core.summary
+              .addHeading(`PR #${pr.number} AI Policy Check`)
+              .addRaw(signals.length > 0
+                ? `Found **${signals.length}** signal(s) worth a human walkthrough:\n\n`
+                : `No automated AI signals triggered.\n`)
+              .addList(signals.length > 0 ? signals : ["Clean metadata and commit footprint"])
+              .write();
+
+            // 7. Apply subtle review label if any signal triggered
+            const labelName = "needs-walkthrough";
+            if (signals.length > 0) {
+              try {
+                await github.rest.issues.createLabel({
+                  owner,
+                  repo,
+                  name: labelName,
+                  color: "D93F0B",
+                  description: "Flagged for maintainer code walkthrough / AI policy check"
+                });
+              } catch (e) {
+                // Label already exists
+              }
+
+              await github.rest.issues.addLabels({
+                owner,
+                repo,
+                issue_number: pr.number,
+                labels: [labelName]
+              });
+            }
