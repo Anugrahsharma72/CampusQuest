@@ -1,6 +1,8 @@
 import DevAuthSwitcher from './DevAuthSwitcher';
 import { useState, type MouseEvent } from 'react';
 import compass from '../../../../assets/sprites/quest-compass.png';
+import { playSfx } from '../lib/audio';
+import MuteToggle from './MuteToggle';
 import PixelIcon from './PixelIcon';
 import RetroButton from './RetroButton';
 
@@ -52,6 +54,7 @@ export default function Navbar({
 
   function toggleTheme() {
     const theme = night ? 'day' : 'night';
+    playSfx('click');
     document.documentElement.dataset.theme = theme;
     setNight(!night);
     try {
@@ -64,6 +67,7 @@ export default function Navbar({
   function follow(event: MouseEvent<HTMLAnchorElement>, path: NavItem['path']) {
     if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
     event.preventDefault();
+    playSfx('click');
     onNavigate(path);
   }
 
@@ -117,6 +121,7 @@ export default function Navbar({
                 Logout
               </RetroButton>
             )}
+          <MuteToggle />
           <RetroButton
             data-theme-toggle
             aria-label="Night mode"
