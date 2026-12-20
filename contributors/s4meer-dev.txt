@@ -1,0 +1,7 @@
+Name: Sameer
+College: KLH University
+Roll Number: 2510030059
+Branch: CSE (AI/ML)
+Year(1st/2nd/3rd/4th/Dropout): 2nd
+GitHub Username: s4meer-dev
+One Survival Tip for Your Campus: Always keep a charged power bank, a water bottle, and your lab notes ready before long sessions.
