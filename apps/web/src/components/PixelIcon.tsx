@@ -11,6 +11,8 @@ const paths = {
   sun: 'M7 0h2v3H7z M7 13h2v3H7z M0 7h3v2H0z M13 7h3v2h-3z M2 2h2v2H2z M12 2h2v2h-2z M2 12h2v2H2z M12 12h2v2h-2z M6 4h4v1h1v1h1v4h-1v1h-1v1H6v-1H5v-1H4V6h1V5h1z',
   pin: 'M5 0h6v1h2v2h1v6h-1v1h-1v1h-1v1h-1v2H9v2H7v-2H6v-2H5v-1H4v-1H3V9H2V3h1V1h2z M6 4v4h4V4z',
   arrow: 'M8 2h2v2h2v2h2v1h2v2h-2v1h-2v2h-2v2H8v-2h1v-2h2V9H0V7h11V6H9V4H8z',
+  sound: 'M0 5h3V4h1V3h1V2h1V1h2v14H6v-1H5v-1H4v-1H3v-1H0z M10 5h2v6h-2z M14 3h2v10h-2z',
+  mute: 'M0 5h3V4h1V3h1V2h1V1h2v14H6v-1H5v-1H4v-1H3v-1H0z M10 5h2v2h-2z M14 5h2v2h-2z M12 7h2v2h-2z M10 9h2v2h-2z M14 9h2v2h-2z',
 };
 
 export default function PixelIcon({ name }: { name: keyof typeof paths }) {
