@@ -1,4 +1,4 @@
-﻿# Asset Attribution Registry
+# Asset Attribution Registry
 
 All third-party visual, map, font, and audio assets used in **CampusQuest: Jhalwa Edition** must be documented here before merging a PR. Do not commit proprietary or unlicensed assets.
 
@@ -184,3 +184,9 @@ All third-party visual, map, font, and audio assets used in **CampusQuest: Jhalw
 | Level Up SFX | Audio / SFX | Utkarsh Kumar (@UtkarshCodecom) — Self-generated via a custom Python synth script, written with Claude's help; fanfare with bass line | MIT | `assets/audio/UtkarshCodecom/level-up.wav` |
 | Canteen Bell SFX | Audio / SFX | Utkarsh Kumar (@UtkarshCodecom) — Self-generated via a custom Python synth script, written with Claude's help; double ring for a ready order | MIT | `assets/audio/UtkarshCodecom/canteen-bell.wav` |
 | Robot Chirp SFX | Audio / SFX | Utkarsh Kumar (@UtkarshCodecom) — Self-generated via a custom Python synth script, written with Claude's help; four-part robot NPC chatter | MIT | `assets/audio/UtkarshCodecom/robot-chirp.wav` |
+| Hostel Scholar Avatar   | Sprite        | Sameer (@s4meer-dev) — Original 16×16 pixel art                                                                                                                                                                    | MIT                 | `assets/sprites/avatars/hostel-scholar.png`      |
+| Night Coder Avatar      | Sprite        | Sameer (@s4meer-dev) — Original 16×16 pixel art                                                                                                                                                                    | MIT                 | `assets/sprites/avatars/night-coder.png`         |
+| Chai Explorer Avatar    | Sprite        | Sameer (@s4meer-dev) — Original 16×16 pixel art                                                                                                                                                                    | MIT                 | `assets/sprites/avatars/chai-explorer.png`       |
+| Sports Captain Avatar   | Sprite        | Sameer (@s4meer-dev) — Original 16×16 pixel art                                                                                                                                                                    | MIT                 | `assets/sprites/avatars/sports-captain.png`      |
+| Library Mage Avatar     | Sprite        | Sameer (@s4meer-dev) — Original 16×16 pixel art                                                                                                                                                                    | MIT                 | `assets/sprites/avatars/library-mage.png`        |
+| Campus Knight Avatar    | Sprite        | Sameer (@s4meer-dev) — Original 16×16 pixel art                                                                                                                                                                    | MIT                 | `assets/sprites/avatars/campus-knight.png`       |
