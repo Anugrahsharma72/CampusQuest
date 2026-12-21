@@ -5,6 +5,8 @@ import { APP_NAME } from '@campusquest/shared';
 import cors from '@fastify/cors';
 import Fastify, { type FastifyInstance } from 'fastify';
 import { prisma } from './lib/prisma.js';
+import helmet from '@fastify/helmet';
+import { placesRoutes } from './routes/places.js';
 
 export interface BuildAppOptions {
   logger?: boolean;
@@ -42,13 +44,41 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
     origin: origins,
     credentials: true,
   });
+  await app.register(helmet);
+  app.setErrorHandler((error, request, reply) => {
+    request.log.error(error);
 
+    const statusCode =
+      typeof error === 'object' &&
+      error !== null &&
+      'statusCode' in error &&
+      typeof error.statusCode === 'number' &&
+      Number.isInteger(error.statusCode) &&
+      error.statusCode >= 400 &&
+      error.statusCode < 500
+        ? error.statusCode
+        : 500;
+
+    if (statusCode === 500) {
+      return reply.status(500).send({
+        error: 'Internal Server Error',
+      });
+    }
+
+    return reply.status(statusCode).send({
+      error: 'Request failed',
+    });
+  });
   await app.register(authRoutes, {
     prefix: '/api/auth',
   });
 
   await app.register(oauthRoutes, {
     prefix: '/api/auth',
+  });
+
+  await app.register(placesRoutes, {
+    prefix: '/api/places',
   });
 
   app.get('/health', async () => ({
@@ -73,7 +103,23 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
       });
     }
   });
+  app.get('/api/health', async (_request, reply) => {
+    try {
+      await prisma.$queryRaw`SELECT 1`;
 
+      return {
+        status: 'ok',
+        db: 'connected',
+      };
+    } catch (error) {
+      app.log.error(error, 'Database health check failed');
+
+      return reply.code(503).send({
+        status: 'error',
+        db: 'disconnected',
+      });
+    }
+  });
   app.addHook('onClose', async () => {
     await prisma.$disconnect();
   });
