@@ -8,7 +8,7 @@ vi.mock('./lib/prisma.js', () => ({
   prisma: {
     place: {
       findMany: vi.fn(),
-      findFirst: vi.fn(),
+      findUnique: vi.fn(),
     },
     review: {
       groupBy: vi.fn(),
@@ -128,11 +128,11 @@ describe('Places API', () => {
       error: 'Invalid place ID',
     });
 
-    expect(prisma.place.findFirst).not.toHaveBeenCalled();
+    expect(prisma.place.findUnique).not.toHaveBeenCalled();
   });
 
   it('returns 404 when a place is not found', async () => {
-    vi.mocked(prisma.place.findFirst).mockResolvedValue(null);
+    vi.mocked(prisma.place.findUnique).mockResolvedValue(null);
 
     const response = await app.inject({
       method: 'GET',
@@ -147,7 +147,7 @@ describe('Places API', () => {
   it('restricts place details to approved places', async () => {
     const id = 'c000000000000000000000000';
 
-    vi.mocked(prisma.place.findFirst).mockResolvedValue(null);
+    vi.mocked(prisma.place.findUnique).mockResolvedValue(null);
 
     const response = await app.inject({
       method: 'GET',
@@ -156,7 +156,7 @@ describe('Places API', () => {
 
     expect(response.statusCode).toBe(404);
 
-    expect(prisma.place.findFirst).toHaveBeenCalledWith(
+    expect(prisma.place.findUnique).toHaveBeenCalledWith(
       expect.objectContaining({
         where: {
           id,
@@ -196,7 +196,7 @@ describe('Places API', () => {
       reviews: [],
     };
 
-    vi.mocked(prisma.place.findFirst).mockResolvedValue(place as never);
+    vi.mocked(prisma.place.findUnique).mockResolvedValue(place as never);
 
     vi.mocked(prisma.review.aggregate).mockResolvedValue({ _avg: { rating: 4.5 } } as never);
 
@@ -216,7 +216,7 @@ describe('Places API', () => {
       _avg: { rating: true },
     });
 
-    expect(prisma.place.findFirst).toHaveBeenCalledWith(
+    expect(prisma.place.findUnique).toHaveBeenCalledWith(
       expect.objectContaining({
         select: expect.objectContaining({
           photos: expect.objectContaining({
@@ -246,7 +246,7 @@ describe('Places API', () => {
       reviews: [],
     };
 
-    vi.mocked(prisma.place.findFirst).mockResolvedValue(place as never);
+    vi.mocked(prisma.place.findUnique).mockResolvedValue(place as never);
 
     vi.mocked(prisma.review.aggregate).mockResolvedValue({
       _avg: { rating: null },

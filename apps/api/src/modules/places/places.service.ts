@@ -70,7 +70,7 @@ export async function listPlaces(filters: PlaceFilters) {
 }
 export async function getPlaceById(id: string) {
   // Fetch approved place with related data
-  const place = await prisma.place.findFirst({
+  const place = await prisma.place.findUnique({
     where: {
       id,
       status: 'approved',
